@@ -1,0 +1,16 @@
+# raw Kaggle download + the big 4D numpy arrays (re-made by Get_The_Data)
+archive
+*.npy
+
+# 2D engagement tables + fitted preprocessor (re-made by Preparation)
+*.parquet
+preprocessor.pkl
+
+# final model + CV results for the Presentation (re-made by Short_List_And_Fine_Tune)
+model.pkl
+model_comparison.json
+cv_player_scores.csv
+
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
