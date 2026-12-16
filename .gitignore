@@ -14,3 +14,5 @@ cv_player_scores.csv
 __pycache__/
 .ipynb_checkpoints/
 .DS_Store
+
+*.pptx
