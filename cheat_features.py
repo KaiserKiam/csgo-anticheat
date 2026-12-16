@@ -170,6 +170,32 @@ def extract_engagement_table(X_4d, player_ids=None, y_players=None, chunk_player
 # Clustering: similarity to "engagement types"
 # ---------------------------------------------------------------------------
 
+# how each Explore feature gets scaled (used for KMeans and by the preprocessor)
+SKEWED_COLS = ["first_shot_error_2d", "mean_firing_error_2d", "firing_variance", "angular_jerk",
+               "time_on_target_until_fire", "total_firing_ticks", "pre_anchor_firing_ticks"]
+SIGNED_COLS = ["initial_shot_pitch", "last_shot_pitch", "burst_pitch_delta", "recoil_rate",
+               "excess_drift", "snap_time"]
+OTHER_COLS = ["pct_firing_in_hitbox", "is_one_tap"]
+
+# names for the 5 KMeans engagement types (KMeans with random_state=42 on the training players)
+ENGAGEMENT_TYPES = {3: "one-taps", 0: "quick bursts", 1: "late spray", 4: "normal spray", 2: "long spray, way off"}
+
+
+def explore_scaler():
+    """log1p (skewed) / signed log1p (long tails both ways) + StandardScaler for the 15 Explore features.
+    Lives here so Explore and Preparation cluster on exactly the same scaled features."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import FunctionTransformer, StandardScaler
+    return ColumnTransformer([
+        ("skewed", Pipeline([("log", FunctionTransformer(np.log1p, feature_names_out="one-to-one")),
+                             ("scale", StandardScaler())]), SKEWED_COLS),
+        ("signed", Pipeline([("log", FunctionTransformer(signed_log1p, feature_names_out="one-to-one")),
+                             ("scale", StandardScaler())]), SIGNED_COLS),
+        ("other", StandardScaler(), OTHER_COLS),
+    ], verbose_feature_names_out=False)
+
+
 class ClusterSimilarity(BaseEstimator, TransformerMixin):
     """KMeans on the (scaled) engagement features, then RBF similarity to each cluster
     center. Each output column = 'how much does this fight look like engagement type k'."""
